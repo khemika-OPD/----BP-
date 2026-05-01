@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pediatric Calculator - Khemika-OPD Takhli</title>
+    <style>
+        :root { --peds-pink: #ff85a2; --peds-blue: #7bdff2; --peds-yellow: #f9f871; }
+        body { font-family: 'Sarabun', sans-serif; background-color: #fff5f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; max-width: 450px; width: 100%; border-radius: 25px; box-shadow: 0 10px 25px rgba(255,133,162,0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, var(--peds-pink), var(--peds-blue)); color: white; padding: 25px; text-align: center; }
+        .content { padding: 20px; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; color: #d63384; }
+        input { width: 100%; padding: 12px; border: 2px solid #ffc2d1; border-radius: 12px; box-sizing: border-box; font-size: 18px; }
+        .btn { width: 100%; padding: 15px; margin-top: 15px; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; color: white; background: var(--peds-pink); }
+        #res { margin-top: 20px; padding: 15px; border-radius: 15px; background: #fff0f3; display: none; }
+        .footer { text-align: center; padding: 15px; font-size: 13px; color: #888; border-top: 1px dashed #ffc2d1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header"><h1>Pediatric Calc</h1><p>น้ำหนัก ส่วนสูง และ BP คาดการณ์</p></div>
+    <div class="content">
+        <label>อายุเด็ก (ปี)</label>
+        <input type="number" id="age" placeholder="เช่น 5">
+        <button class="btn" onclick="calcPeds()">ประมวลผลคาดการณ์</button>
+        <div id="res">
+            <div id="w-res"></div>
+            <div id="h-res"></div>
+            <div id="bp-res"></div>
+        </div>
+    </div>
+    <div class="footer">พัฒนาโดย <b>Khemika-OPD Takhli</b></div>
+</div>
+<script>
+    function calcPeds() {
+        const age = parseFloat(document.getElementById('age').value);
+        if(!age) return alert("กรุณาระบุอายุค่ะ");
+        
+        let w = (age < 1) ? "โปรดระบุอายุเป็นเดือนในสูตรทารก" : (age <= 6 ? (age*2)+8 : ((age*7)-5)/2);
+        let h = (age * 6) + 77;
+        let sbp = 90 + (age * 2);
+        let dbp = 60 + (age * 2);
+
+        document.getElementById('res').style.display = "block";
+        document.getElementById('w-res').innerHTML = "<b>น้ำหนักคาดการณ์:</b> " + w + " kg";
+        document.getElementById('h-res').innerHTML = "<b>ส่วนสูงคาดการณ์:</b> " + h + " cm";
+        document.getElementById('bp-res').innerHTML = "<b>BP ปกติ (50th):</b> " + sbp + "/" + dbp + " mmHg";
+    }
+</script>
+</body>
+</html>
