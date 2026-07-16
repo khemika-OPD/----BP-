@@ -63,7 +63,6 @@
         const sbp = parseFloat(document.getElementById('sbp').value);
         const dbp = parseFloat(document.getElementById('dbp').value);
         
-        // Data Validation (Min/Max Check)
         let hasError = false;
         if (sbp < 40 || sbp > 250) { document.getElementById('sbp-alert').style.display = 'block'; hasError = true; }
         else { document.getElementById('sbp-alert').style.display = 'none'; }
@@ -73,22 +72,35 @@
 
         if (hasError || !age) return;
 
-        // สูตรคาดการณ์ 50th Percentile เบื้องต้น
-        const normalSBP = 90 + (age * 2);
         const resBox = document.getElementById('result-box');
         let status = "", desc = "", bg = "", color = "";
+        
+        // 🌟 ปรับปรุงตรรกะใหม่: แยกคิดตามเกณฑ์อายุเพื่อความปลอดภัยสูงสุดทางคลินิก
+        let lowLimit = 0;
+        let highLimit = 0;
 
-        if (sbp < 70 + (age * 2)) {
+        if (age <= 10) {
+            // กลุ่มเด็กเล็ก 1-10 ปี คำนวณตามสูตรลัดสากล
+            lowLimit = 70 + (age * 2);
+            highLimit = 120 + (age * 2);
+        } else {
+            // กลุ่มเด็กโต/วัยรุ่น 11-17 ปี ใช้เกณฑ์คงที่ตัดเส้นอันตรายแบบกึ่งผู้ใหญ่
+            lowLimit = 90; 
+            highLimit = 130; 
+        }
+
+        // ประมวลผลลัพธ์
+        if (sbp < lowLimit) {
             status = "Low BP (Hypotension)";
-            desc = "🚨 รายงานแพทย์ทันที ประเมินภาวะช็อก และเตรียมสารน้ำ";
+            desc = "🚨 รายงานแพทย์ทันที ประเมินภาวะช็อก และเตรียมสารน้ำตามแนวทางรักษา";
             bg = "#fee2e2"; color = "#b91c1c";
-        } else if (sbp > 120 + (age * 2)) {
+        } else if (sbp > highLimit || dbp > 85) {
             status = "High BP (Hypertension)";
-            desc = "⚠️ ความดันสูงกว่าเกณฑ์ปกติ โปรดให้เด็กพักและวัดซ้ำอีก 2 ครั้ง";
+            desc = "⚠️ ความดันสูงกว่าเกณฑ์มาตรฐานสำหรับเด็กวัยนี้ โปรดให้นอนพัก 15 นาทีและวัดซ้ำ";
             bg = "#fef3c7"; color = "#92400e";
         } else {
             status = "Normal BP";
-            desc = "✅ อยู่ในเกณฑ์ปกติสำหรับอายุ " + age + " ปี";
+            desc = "✅ อยู่ในเกณฑ์ปกติสำหรับเด็กอายุ " + age + " ปี";
             bg = "#d1fae5"; color = "#065f46";
         }
 
