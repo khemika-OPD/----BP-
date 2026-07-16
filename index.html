@@ -30,8 +30,9 @@
         <p>ตรวจสอบความดันโลหิตเด็ก</p>
     </div>
     <div class="content">
-        <label>อายุเด็ก (1-17 ปี)</label>
-        <input type="number" id="age" min="1" max="17" placeholder="ระบุอายุ">
+        <!-- 🌟 แก้ไขสลากข้อความและช่วงรับข้อมูลให้จำกัดอยู่ที่ 1-10 ปี ตรงตามหลักคลินิกสากลแล้วค่ะ -->
+        <label>อายุเด็ก (1-10 ปี)</label>
+        <input type="number" id="age" min="1" max="10" placeholder="ระบุอายุ">
         
         <label>Systolic BP (บน)</label>
         <input type="number" id="sbp" placeholder="ค่าที่วัดได้">
@@ -70,26 +71,20 @@
         if (dbp < 20 || dbp > 150) { document.getElementById('dbp-alert').style.display = 'block'; hasError = true; }
         else { document.getElementById('dbp-alert').style.display = 'none'; }
 
+        // ดักจับกรณีผู้ใช้งานป้อนอายุเกิน 10 ปี
         if (hasError || !age) return;
+        if (age > 10) {
+            alert('เครื่องมือชุดนี้ใช้ประเมินเฉพาะกลุ่มเด็กเล็กอายุ 1-10 ปี เท่านั้นค่ะ สำหรับกลุ่มเด็กโตโปรดใช้ตรรกะประเมินแบบคงที่เกณฑ์ผู้ใหญ่ค่ะ');
+            return;
+        }
 
         const resBox = document.getElementById('result-box');
         let status = "", desc = "", bg = "", color = "";
         
-        // 🌟 ปรับปรุงตรรกะใหม่: แยกคิดตามเกณฑ์อายุเพื่อความปลอดภัยสูงสุดทางคลินิก
-        let lowLimit = 0;
-        let highLimit = 0;
+        // ตรรกะสูตรคำนวณลัดทางการแพทย์สากลสำหรับกลุ่มเด็กอายุ 1-10 ปี
+        const lowLimit = 70 + (age * 2);
+        const highLimit = 120 + (age * 2);
 
-        if (age <= 10) {
-            // กลุ่มเด็กเล็ก 1-10 ปี คำนวณตามสูตรลัดสากล
-            lowLimit = 70 + (age * 2);
-            highLimit = 120 + (age * 2);
-        } else {
-            // กลุ่มเด็กโต/วัยรุ่น 11-17 ปี ใช้เกณฑ์คงที่ตัดเส้นอันตรายแบบกึ่งผู้ใหญ่
-            lowLimit = 90; 
-            highLimit = 130; 
-        }
-
-        // ประมวลผลลัพธ์
         if (sbp < lowLimit) {
             status = "Low BP (Hypotension)";
             desc = "🚨 รายงานแพทย์ทันที ประเมินภาวะช็อก และเตรียมสารน้ำตามแนวทางรักษา";
